@@ -138,5 +138,5 @@ pub fn certificate(key: Keypair, cn: &str) -> Identity {
         ..CertBuilder::default()
     }
     .sign(None, &key);
-    Identity { chain: alloc::vec![der], key }
+    Identity::new(alloc::vec![der], key)
 }

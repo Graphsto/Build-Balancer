@@ -61,7 +61,14 @@ jobs:
           for p in bb bb-worker bb-relay BuildBalancer; do
             cp "target/${{ matrix.target }}/release/$p${{ matrix.ext }}" pack/
           done
-          cp README.md LICENSE-MIT LICENSE-APACHE pack/
+          cp LICENSE-MIT LICENSE-APACHE pack/
+          # (the archive has no docs/: what the README links to and shows is this version's on GitHub.
+          # The folder itself cannot go along: a program that updates itself refuses a .zip with a
+          # folder in it, bb_update's unpack.)
+          at="https://github.com/$GITHUB_REPOSITORY"
+          sed -e "s#\(src=\"\)docs/#\1$at/raw/$GITHUB_REF_NAME/docs/#g" \
+              -e "s#](docs/img/#]($at/raw/$GITHUB_REF_NAME/docs/img/#g" \
+              -e "s#](docs/#]($at/blob/$GITHUB_REF_NAME/docs/#g" README.md > pack/README.md
           if [ "${{ matrix.ext }}" = .exe ]; then
             (cd pack && 7z a -tzip "../buildbalancer-${{ matrix.name }}.zip" . >/dev/null)
           else

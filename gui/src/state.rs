@@ -246,6 +246,8 @@ pub struct Gui {
     pub act_task: Outcome<String>,
     pub ask_unpair: Shared<i32>,
     pub unpair_name: String,
+    /// what a device does not allow yet and how its owner would (allow.rs)
+    pub allow: Option<crate::allow::Ask>,
     /// another name for a device, being typed in its card (rename.rs)
     pub rename: Option<crate::rename::Edit>,
     /// what another machine lends, being changed in its card
@@ -365,6 +367,7 @@ impl Gui {
             act_task: None,
             ask_unpair: Shared::new(0),
             unpair_name: String::new(),
+            allow: None,
             rename: None,
             offer_edit: None,
             offer_task: None,

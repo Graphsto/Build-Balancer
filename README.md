@@ -142,9 +142,13 @@ The relay is tested most on Linux.
 | see how busy a computer is | **Machines**, **Load ...** | `bb top laptop` |
 | see its screen, or use its mouse and keyboard | **Machines**, **Screen ...** or **Remote control** | `bb screenshot laptop` |
 | send files there | **Machines**, **Files ...** | `bb files laptop put report.pdf` |
+| type commands there | **Machines**, **Terminal ...** | `bb shell laptop` |
 | get a message when a job is done | **Settings**, **Keep running in the background and notify me** | `bb run --notify -- make` |
 | update all your computers | **Settings**, **Update now**, then **Install update** under **Machines** | `bb update --all` |
 | remove a project from the workers | **Machines**, **Remove** beside the project | `bb clean --all` |
+
+**Terminal** is off, and **Files** shows one folder only, until the other computer allows more: on
+its page **This machine**. Both buttons show how.
 
 In a terminal, go to your project's folder first and run `bb init` there once. The relay is updated
 on its server, with `sudo bb-relay update`.
@@ -182,7 +186,7 @@ With **Automatic** it lends only what nobody needs right now.
 on encrypted data.
 
 **How do I get rid of it?** On a worker click **Unpair and remove everything** on the page **This
-machine**.
+machine**. On the main machine **Unpair ...** in its card takes it off the list.
 
 ---
 

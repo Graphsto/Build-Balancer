@@ -59,6 +59,13 @@ click #222
 expect #223 disabled
 click #222
 expect #223 enabled
+# the folder it may bring files to: one, every drive (200 + 27), and the one again (200 + 26)
+expect text:"Ordner: „Build Balancer“ in deinen Downloads" exists
+click #227
+expect text:"Ordner: alle Laufwerke" exists
+expect #227 missing
+click #226
+expect text:"Ordner: „Build Balancer“ in deinen Downloads" exists
 
 # the main machine's workers
 click #21
@@ -249,13 +256,31 @@ click #9211
 type "Bilder"
 click "Anlegen"
 expect text:"Bilder" exists
+# only one folder is shared: how the device's owner shares every drive
+expect text:"Das Gerät gibt nur diesen Ordner frei." exists
+click #9212
+expect "Alle Laufwerke von „laptop“ freigeben" exists
+expect text:"bb-worker config --files all" exists
+expect text:"Läuft Build Balancer dort als Dienst, etwa auf einem Server: „sudo“ davor setzen." exists
+shot target/shots/allow-drives.png window 9200
+click "Schließen"
+expect text:"bb-worker config --files all" missing
 close window 9200
 window main
 expect window 9200 closed
 wait 7000
 # a terminal there in a window of its own (0x33000 on, one per card; its window: 0x33800): the
-# keys go there, a word is marked and copied, pasted again; "tower" allows none
-expect #208897 disabled
+# keys go there, a word is marked and copied, pasted again; "tower" allows none yet, and its
+# button says how its owner would
+click #208897
+expect "Terminal auf „tower“ erlauben" exists
+expect text:"bb-worker config --terminal yes" exists
+expect text:"Läuft Build Balancer dort als Dienst, etwa auf einem Server: „sudo“ davor setzen." missing
+expect window 210944 closed
+shot target/shots/allow-terminal.png
+click "Zeile kopieren"
+expect "Terminal auf „tower“ erlauben" missing
+wait 4000
 click #208896
 expect window 210944 open
 window 210944

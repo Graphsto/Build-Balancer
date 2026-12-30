@@ -15,6 +15,7 @@ use bb_worker::cleanup;
 use bb_worker::config::{self, Config, Store};
 use ui::*;
 
+use crate::allow::{self, What};
 use crate::each;
 use crate::id;
 use crate::state::{self, Gui, Page};
@@ -479,6 +480,14 @@ pub fn worker(g: &mut Gui, ui: &mut Ui) {
         ui.next_flags(ST_COMPACT);
         if ui.button(id::WORKER + 25, t("Anderer Ordner …")) & EV_ACT != 0 {
             g.share_pick.set(1);
+        }
+        if c.files != "all" {
+            ui.next_flags(ST_COMPACT);
+            if ui.button(id::WORKER + 27, t("Alle Laufwerke")) & EV_ACT != 0 {
+                c.files = String::from("all");
+                changed |= EV_ACT << 1;
+            }
+            ui.tooltip(&tf("„{}“ kommt dann an jede Datei, die du hier lesen und ändern darfst.", &[&c.main_name]));
         }
         if !c.files.is_empty() {
             ui.next_flags(ST_COMPACT);
@@ -1024,23 +1033,31 @@ fn worker_card(g: &mut Gui, ui: &mut Ui, base: u32, v: &WorkerView) {
     }
     // the folder it shares in a window of its own (files dropped on the card go there, too)
     if told.is_some() {
-        let can = crate::files::takes(v);
-        ui.next_flags(ST_COMPACT | if can.is_ok() { 0 } else { ST_DISABLED });
+        let (can, ask) = (crate::files::takes(v), allow::missing(v, What::Drives));
+        ui.next_flags(ST_COMPACT | if can.is_ok() || ask { 0 } else { ST_DISABLED });
         ui.next_icon(IC_FOLDER);
-        if ui.button(base + 35, t("Dateien …")) & EV_ACT != 0 && can.is_ok() {
-            g.open_files(ui, &v.paired);
+        if ui.button(base + 35, t("Dateien …")) & EV_ACT != 0 {
+            if can.is_ok() {
+                g.open_files(ui, &v.paired);
+            } else if ask {
+                g.ask_owner(&v.paired, What::Drives, false);
+            }
         }
-        ui.tooltip(can.err().unwrap_or(t("Den Ordner öffnen, den das Gerät freigibt: Dateien hinschicken und holen. Auch auf diese Karte gezogene Dateien landen dort.")));
+        ui.tooltip(can.err().map(|why| if ask { allow::hint(What::Drives) } else { why }).unwrap_or(t("Den Ordner öffnen, den das Gerät freigibt: Dateien hinschicken und holen. Auch auf diese Karte gezogene Dateien landen dort.")));
     }
     // a shell there in a window of its own
     if told.is_some() {
-        let can = crate::term::takes(v);
-        ui.next_flags(ST_COMPACT | if can.is_ok() { 0 } else { ST_DISABLED });
+        let (can, ask) = (crate::term::takes(v), allow::missing(v, What::Terminal));
+        ui.next_flags(ST_COMPACT | if can.is_ok() || ask { 0 } else { ST_DISABLED });
         ui.next_icon(IC_DEV_TOOLS);
-        if ui.button(id::TERM + (base - id::FLEET_ROW) / 64, t("Terminal …")) & EV_ACT != 0 && can.is_ok() {
-            g.open_terminal(ui, &v.paired);
+        if ui.button(id::TERM + (base - id::FLEET_ROW) / 64, t("Terminal …")) & EV_ACT != 0 {
+            if can.is_ok() {
+                g.open_terminal(ui, &v.paired);
+            } else if ask {
+                g.ask_owner(&v.paired, What::Terminal, false);
+            }
         }
-        ui.tooltip(can.err().unwrap_or(t("Eine Kommandozeile auf dem Gerät in einem eigenen Fenster öffnen, mit den Rechten des Benutzers dort. Das Gerät vermerkt es in seinem Protokoll.")));
+        ui.tooltip(can.err().map(|why| if ask { allow::hint(What::Terminal) } else { why }).unwrap_or(t("Eine Kommandozeile auf dem Gerät in einem eigenen Fenster öffnen, mit den Rechten des Benutzers dort. Das Gerät vermerkt es in seinem Protokoll.")));
     }
     if g.offer_waits(&v.paired.id) {
         busy_row(ui, base + 60, t("Wird übernommen …"));

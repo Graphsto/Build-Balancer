@@ -107,7 +107,7 @@ fn connector(pin: Option<[u8; 32]>, who: Option<Identity>, seen: Arc<Mutex<Optio
             None => Trust::Any,
         };
         // a pinned certificate needs no name: the relay is whoever holds its key
-        let cfg = ClientConfig { trust, identity: who.clone(), server_name: String::new() };
+        let cfg = ClientConfig { identity: who.clone(), ..ClientConfig::new(trust, "") };
         let s = tls::connect(Box::new(tcp), cfg).map_err(|e| HttpError::Tls(format!("{}", e)))?;
         if let Some(c) = s.peer_certs().first() {
             *seen.lock() = Some(crypto::sha256(&c.der));

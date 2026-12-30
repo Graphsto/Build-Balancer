@@ -618,3 +618,22 @@ nach neuen Programmen sehen	looking whether its programs were replaced
 lange nicht benutzte Projekte suchen	looking for projects that were not used for long
 das Ende früherer Aufträge melden	telling the main machine how earlier jobs ended
 den nächsten Auftrag wählen	choosing the next job
+
+# what a device's owner has to switch on there (allow.rs)
+Terminal auf „{}“ erlauben	Allow a terminal on “{}”
+Alle Laufwerke von „{}“ freigeben	Share every drive of “{}”
+Ein Terminal darf dort alles, was der Benutzer dort darf. Deshalb ist es aus, bis es jemand am Gerät selbst einschaltet – von hier aus geht das nicht.	A terminal may do all there that the user there may. That is why it is off until somebody switches it on at the machine itself – it cannot be done from here.
+Das Gerät gibt nicht alles frei. Mit allen Laufwerken kommst du an jede Datei, die der Benutzer dort lesen und ändern darf. Einschalten lässt sich das nur am Gerät selbst.	The machine does not share everything. With every drive shared you get at each file the user there may read and change. It can be switched on at the machine itself only.
+In der App dort: „Dieses Gerät“, dann „… darf hier ein Terminal öffnen“ einschalten.	In the app there: “This machine”, then switch on “… may open a terminal here”.
+In der App dort: „Dieses Gerät“, dann „Alle Laufwerke“ anklicken.	In the app there: “This machine”, then click “Every drive”.
+Oder dort in einem Terminal diese Zeile:	Or this line in a terminal there:
+Läuft Build Balancer dort als Dienst, etwa auf einem Server: „sudo“ davor setzen.	Where Build Balancer runs as a service, on a server for example: put “sudo” before it.
+Nach ein paar Sekunden geht es hier.	A few seconds later it works here.
+Auf diesem Gerät noch nicht erlaubt. Klicken zeigt, wie es geht.	Not allowed on this machine yet. Click to see how to.
+Dieses Gerät gibt keine Dateien frei. Klicken zeigt, wie es geht.	This machine shares no files. Click to see how to.
+Alle Laufwerke	Every drive
+„{}“ kommt dann an jede Datei, die du hier lesen und ändern darfst.	“{}” then gets at every file you may read and change here.
+Das Gerät gibt nur diesen Ordner frei.	The machine shares this folder only.
+Das Gerät gibt jetzt alles frei.	The machine shares everything now.
+Alle Laufwerke …	Every drive …
+Alle Laufwerke öffnen	Open every drive
