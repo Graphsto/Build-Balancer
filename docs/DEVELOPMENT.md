@@ -89,6 +89,8 @@ main machine and worker on the one runner:
     lay at the worker; a stranger gets no answer.
   - *every drive shared*: out of reach until the worker's owner says so, then any folder can be
     listed, brought to and taken from, and is shut again afterwards.
+  - *a relay on port 443*, with a main machine and a worker of its own: found again after the
+    first contact, paired through, a job runs (Linux gives that port to root only: skipped there).
   - *copy and paste* with a stand-in for the worker's screen, keys and clipboard (development
     builds only); on Windows and macOS the runner's own clipboard, too.
   - *a worker that is stuck* (held up on purpose, in a terminal and in the app): it says so and

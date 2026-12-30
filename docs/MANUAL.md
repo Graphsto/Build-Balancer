@@ -76,6 +76,11 @@ closed, the command says so and prints what opens it (`sudo ufw allow 7700/tcp`)
 open the port in its firewall (security group) as well. `bb setup` on the main machine tells
 you when it cannot get through.
 
+Another port, 443 for example where a network lets nothing else out: `bb-relay service install
+--listen 0.0.0.0:443`, on a server where no web server has it. For port 443 the main machine and
+the workers need version 0.1.19 or later: an older one looks for the relay on 7700 after the first
+contact.
+
 ### 2. Your main PC
 
 Fetch Build Balancer (the line above), open **BuildBalancer**, choose **This is my main
