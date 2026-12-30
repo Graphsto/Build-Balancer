@@ -107,7 +107,7 @@ fn connector(pin: Option<[u8; 32]>, who: Option<Identity>, seen: Arc<Mutex<Optio
             None => Trust::Any,
         };
         // a pinned certificate needs no name: the relay is whoever holds its key
-        let cfg = ClientConfig { trust, identity: who.clone(), server_name: String::new() };
+        let cfg = ClientConfig { identity: who.clone(), ..ClientConfig::new(trust, "") };
         let s = tls::connect(Box::new(tcp), cfg).map_err(|e| HttpError::Tls(format!("{}", e)))?;
         if let Some(c) = s.peer_certs().first() {
             *seen.lock() = Some(crypto::sha256(&c.der));
@@ -217,9 +217,10 @@ impl Relay {
         Relay { near: self.near.as_ref().map(|n| n.fork()), ..self.far() }
     }
 
-    /// "https://host:port"
+    /// "https://host:port".  The port is always there: a scheme's own one (443, 80) is left out
+    /// by origin(), and normalize_addr() takes an address without a port for one with 7700.
     pub fn address(&self) -> String {
-        self.base.origin()
+        format!("{}://{}", self.base.scheme, self.base.authority())
     }
 
     fn call(&self, method: &str, target: &str, json: bool, body: &[u8]) -> RelayResult<Vec<u8>> {

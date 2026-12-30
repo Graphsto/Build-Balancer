@@ -1,12 +1,14 @@
 # Build Balancer: the manual
 
 Every function and option, with examples. New here? The [README](../README.md) says what Build
-Balancer is and sets it up in four steps.
+Balancer is and sets it up in four steps. `bb help`, `bb-worker help` and `bb-relay help` list the
+commands in short.
 
 - [Setting it up](#setting-it-up)
   - [1. The relay: one command on the server](#1-the-relay-one-command-on-the-server)
   - [2. Your main PC](#2-your-main-pc)
   - [3. Your other PCs](#3-your-other-pcs)
+  - [Pairing codes, and removing a machine](#pairing-codes-and-removing-a-machine)
   - [Install what your builds need](#install-what-your-builds-need)
   - [Build something](#build-something)
 - [Updating](#updating)
@@ -29,6 +31,7 @@ Balancer is and sets it up in four steps.
   - [Lending by itself](#lending-by-itself)
   - [It tells you](#it-tells-you)
   - [Nothing is left behind](#nothing-is-left-behind)
+- [The other commands and options](#the-other-commands-and-options)
 - [For AI agents](#for-ai-agents)
 - [Security](#security)
 - [Known limits and plans](#known-limits-and-plans)
@@ -72,6 +75,11 @@ The relay listens on TCP port 7700. If a firewall on the server (ufw, firewalld)
 closed, the command says so and prints what opens it (`sudo ufw allow 7700/tcp`); at a hoster,
 open the port in its firewall (security group) as well. `bb setup` on the main machine tells
 you when it cannot get through.
+
+Another port, 443 for example where a network lets nothing else out: `bb-relay service install
+--listen 0.0.0.0:443`, on a server where no web server has it. For port 443 the main machine and
+the workers need version 0.1.19 or later: an older one looks for the relay on 7700 after the first
+contact.
 
 ### 2. Your main PC
 
@@ -128,6 +136,22 @@ example) or for the whole machine. `--user NAME` takes another user. Commands ty
 root ends it, with its service, its pairing and its files. How much of a PC may be used is set
 with the sliders on that PC (page **This machine**) or with `bb-worker config` -- or from the
 main machine: **Lending ...** in that PC's card under **Machines**, or `bb limits NAME`.
+
+### Pairing codes, and removing a machine
+
+```sh
+bb pair                    # a code for a new machine: it works once, for 30 minutes
+bb pair --minutes 60       # ... for as long as you say, 60 minutes at most
+bb unpair laptop           # on the main machine: the relay no longer admits "laptop"
+bb-worker leave            # on the machine itself: it forgets the pairing
+bb-worker leave --purge    # ... and removes every file it kept
+```
+
+`bb unpair` (in the app **Unpair ...** in the machine's card) is for the main machine's side: the
+relay lets the machine in no more, and the main machine forgets it. What it kept of your projects
+stays on it. `bb-worker leave` is for the other side: it changes nothing at the relay, so the main
+machine goes on listing the machine until you unpair it. It wants the worker to be stopped first.
+To be rid of a machine altogether, use both. It can be paired anew at any time.
 
 ### Install what your builds need
 
@@ -710,12 +734,13 @@ on the page **This machine**, or
 bb-worker config --terminal yes               # on the machine itself; --terminal no ends open ones, too
 ```
 
-The main machine cannot switch it on. The machine notes each terminal in its log with its
-start and its end, never what is typed or shown; the relay sees neither. The shell is the
-user's own (Windows: PowerShell; needs Windows 10 version 1809 or later). A worker that runs
-as a service has the rights of the service's user, root only where the worker itself runs as
-root. A machine whose main machine went quiet ends the terminal by itself after 45 seconds. A
-machine before 0.1.16 has none.
+On a server, where the worker is a service, put `sudo` before it. The main machine cannot switch
+it on; as long as it is off, **Terminal ...** says how the owner does. The machine notes each
+terminal in its log with its start and its end, never what is typed or shown; the relay sees
+neither. The shell is the user's own (Windows: PowerShell; needs Windows 10 version 1809 or
+later). A worker that runs as a service has the rights of the service's user, root only where
+the worker itself runs as root. A machine whose main machine went quiet ends the terminal by
+itself after 45 seconds. A machine before 0.1.16 has none.
 
 ### Files to a machine and back
 
@@ -742,16 +767,21 @@ way is not sent a second time. Files travel sealed, through the relay (or
 [directly](#in-the-same-network)), which keeps 20 GiB as a rule (`--store-limit`): half of
 that is the most at once.
 
-The folder is "Build Balancer" in the downloads of whoever runs the worker, made when it is
-needed first, and nothing else of the machine can be seen or written. Who sits there decides,
-on its page **This machine** or with `bb-worker config`; the main machine cannot change it:
+At first the folder is "Build Balancer" in the downloads of whoever runs the worker, made when
+it is needed first, and nothing else of the machine can be seen or written. **The whole file
+system** opens once the machine's owner shares it: with **Every drive** on its page **This
+machine**, or with the second line here (on a server with `sudo` before it). The window **Files**
+says so, too, under **Every drive ...**. The main machine cannot change it:
 
 ```sh
 bb-worker config --files /srv/exchange    # another folder
-bb-worker config --files all              # every drive, as far as this machine's user may
+bb-worker config --files all              # every drive
 bb-worker config --files no               # none
 bb-worker config --files yes              # the one in the downloads again
 ```
+
+Every drive means every file the worker's user may read and change: on your PC that is you, on a
+server the account the service runs as, which sees less than root does.
 
 The machine notes in its log what was brought and taken. There is no deleting and no renaming
 from afar. A machine before 0.1.14 shares no folder.
@@ -871,6 +901,41 @@ cache -- the sources live on the main machine -- so it can go at any time:
 
 A project a job is running in right now is kept until the job ended; everything else goes
 at once.
+
+## The other commands and options
+
+What the chapters above leave out:
+
+| On the main machine | |
+| --- | --- |
+| `bb tasks` | lists the project's tasks |
+| `bb sync -w NAME`, `bb sync --all` | only sends the project's files, to one worker or to all that are online, and runs nothing |
+| `bb logs JOB --tail 50` | the last 50 lines of the output |
+| `bb relay` | what the relay holds: its machines, stored files and free disk, and its version |
+| `bb limits NAME ... --no-wait` | does not wait for the machine's answer (`--timeout 30s`: how long to wait otherwise) |
+| `bb notify --url URL --kind discord` | says what the address is (`ntfy` or `discord`) where it does not show |
+| `bb setup RELAY KEY --force` | connects a main machine that is set up already to another relay; the workers have to join anew |
+| `--worker`, `--detach`, `--follow` | the long names of `-w`, `-d` and `-f` |
+| `--config DIR` | on every command: another folder for the settings and keys |
+
+| On a worker | |
+| --- | --- |
+| `bb-worker join RELAY CODE --no-run` | pairs the machine and does not start lending |
+| `bb-worker join RELAY CODE --force` | pairs a machine anew that is paired already |
+| `bb-worker config --tools zig,ninja` | more programs to look for besides the usual build tools |
+| `bb-worker service install --as-root` | Linux: jobs run as root; only where you really want that |
+| `--data DIR` | on every command: another data folder |
+
+| On the relay | |
+| --- | --- |
+| `bb-relay setup-key --new` | a setup line for another main machine |
+| `--listen ADDR:PORT` | where it listens (0.0.0.0:7700) |
+| `--public HOST[:PORT]` | the address the other machines are told, for a relay behind a router or with a DNS name |
+| `--store-limit 20G`, `--keep-days 7` | how much it stores, and how long what nobody touched stays |
+| `--threads 64` | how many threads answer the machines |
+| `--data DIR` | another data folder |
+
+The relay's options from `--listen` on go with `bb-relay run` and with `bb-relay service install`.
 
 ## For AI agents
 

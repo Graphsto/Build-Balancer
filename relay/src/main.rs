@@ -120,7 +120,7 @@ fn identity(dir: &str) -> Result<(Identity, [u8; 32]), String> {
                 not_after: t + 30 * 365 * 86_400,
                 public_key: key.public,
                 dns: alloc::vec![String::from("localhost"), plat::net::hostname()],
-                ips: alloc::vec![IpAddr::LOCALHOST_V4, IpAddr::LOCALHOST_V6],
+                ips: alloc::vec![netio::x509::IpAddr::LOCALHOST_V4, netio::x509::IpAddr::LOCALHOST_V6],
                 server_auth: true,
                 ..CertBuilder::default()
             }
@@ -132,7 +132,7 @@ fn identity(dir: &str) -> Result<(Identity, [u8; 32]), String> {
         }
     };
     let fp = crypto::sha256(&der);
-    Ok((Identity { chain: alloc::vec![der], key }, fp))
+    Ok((Identity::new(alloc::vec![der], key), fp))
 }
 
 /// the fingerprint of the certificate a data folder holds (None: none yet, or a --plain relay)
@@ -402,7 +402,7 @@ fn serve(cli: &Cli) -> i32 {
             Ok(x) => x,
             Err(e) => return fail(&e),
         };
-        let cfg = tls::ServerConfig { identity: id, client_auth: None, client_auth_optional: false };
+        let cfg = tls::ServerConfig::new(id);
         let w: Wrap = Arc::new(move |tcp: TcpStream| {
             let s = tls::accept(Box::new(tcp), cfg.clone()).ok()?;
             Some((Box::new(s) as Box<dyn Stream>, None))

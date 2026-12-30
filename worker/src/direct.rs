@@ -520,7 +520,7 @@ impl Drop for Going<'_> {
 
 /// The handshake: from a private address, and with the main machine's key.
 fn login(d: &Arc<Direct>, id: &Identity, main: [u8; 32]) -> Wrap {
-    let cfg = tls::ServerConfig { identity: id.clone(), client_auth: Some(Trust::Any), client_auth_optional: false };
+    let cfg = tls::ServerConfig { client_auth: Some(Trust::Any), ..tls::ServerConfig::new(id.clone()) };
     let (d, going) = (d.clone(), Mutex::new(Vec::new()));
     Arc::new(move |tcp: TcpStream| {
         let ip = tcp.peer_addr().ok()?.ip;

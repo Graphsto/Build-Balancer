@@ -21,11 +21,6 @@ By hand: `cargo build --release --target x86_64-unknown-linux-gnu` (always with 
 Linux, see `.cargo/config.toml`). The macOS programs link against the system's libraries and
 are built on a Mac: `./build.sh mac` (or plain `cargo build --release`).
 
-A checkout in a path with a blank in it (`My Projects/...`) needs `CARGO_TARGET_DIR` set to a
-folder without blanks for the Linux build -- JFLib 0.2.1's build helper splits a linker
-argument there ([fixed upstream](https://github.com/JFLibrary/JFLib/pull/8) for the release
-after it). The build scripts do that by themselves.
-
 A version is released by pushing a tag (`git tag v0.1.0 && git push origin v0.1.0`): the
 workflow `.github/workflows/release.yml` builds the programs for the three systems, runs the
 smoke test on them and publishes them with `SHA256SUMS` and the install scripts.
@@ -92,6 +87,10 @@ main machine and worker on the one runner:
   - *the direct connection*, both sides on this machine: a job's files, its outputs and `bb files`
     go past the relay; switched off, everything goes through it again, also outputs that still
     lay at the worker; a stranger gets no answer.
+  - *every drive shared*: out of reach until the worker's owner says so, then any folder can be
+    listed, brought to and taken from, and is shut again afterwards.
+  - *a relay on port 443*, with a main machine and a worker of its own: found again after the
+    first contact, paired through, a job runs (Linux gives that port to root only: skipped there).
   - *copy and paste* with a stand-in for the worker's screen, keys and clipboard (development
     builds only); on Windows and macOS the runner's own clipboard, too.
   - *a worker that is stuck* (held up on purpose, in a terminal and in the app): it says so and

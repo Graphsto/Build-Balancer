@@ -16,18 +16,7 @@ $targets = @()
 if ($Target -in 'all', 'win') { $targets += @{ triple = 'x86_64-pc-windows-msvc'; dir = 'windows-x86_64'; ext = '.exe' } }
 if ($Target -in 'all', 'linux') { $targets += @{ triple = 'x86_64-unknown-linux-gnu'; dir = 'linux-x86_64'; ext = '' } }
 
-# JFLib 0.2.1's build helper splits one linker argument of the Linux build at blanks, so a
-# target folder below a path with a blank in it ("My Projects\...") does not link (fixed in
-# JFLib after 0.2.1).  Until then such a checkout builds into a folder without blanks.  A
-# CARGO_TARGET_DIR the caller set is used as it is, and is the caller's again afterwards.
-$callerTargetDir = $env:CARGO_TARGET_DIR
-$targetDir = if ($callerTargetDir) { $callerTargetDir } else { Join-Path $root 'target' }
-if ($targetDir -match ' ') {
-    $targetDir = Join-Path $env:TEMP 'buildbalancer-target'
-    if ($targetDir -match ' ') { throw "The project path and TEMP both contain blanks; set CARGO_TARGET_DIR to a folder without blanks (see docs/DEVELOPMENT.md, Building)." }
-    Write-Host "note: building in $targetDir (the project path contains a blank)"
-}
-$env:CARGO_TARGET_DIR = $targetDir
+$targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $root 'target' }
 
 Push-Location $root
 try {
@@ -49,5 +38,4 @@ try {
 }
 finally {
     Pop-Location
-    if ($callerTargetDir) { $env:CARGO_TARGET_DIR = $callerTargetDir } else { Remove-Item Env:CARGO_TARGET_DIR -ErrorAction SilentlyContinue }
 }

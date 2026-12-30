@@ -22,6 +22,7 @@
 
 extern crate alloc;
 
+mod allow;
 mod background;
 mod clip;
 mod each;
@@ -88,6 +89,8 @@ pub mod id {
     pub const TERM_WINDOW: u32 = 0x33800;
     /// whether the main machine may connect to this one directly ("Dieses Gerät")
     pub const DIRECT: u32 = 0x38000;
+    /// what a device's owner has to switch on there (allow.rs)
+    pub const ALLOW: u32 = 0x39000;
     pub const FILEDLG: u32 = 0x10000;
     /// after how many days finished jobs go: a card of the settings
     pub const KEEP: u32 = 0x30000;
@@ -128,6 +131,7 @@ impl App for Gui {
         pages::dialogs(self, ui);
         ui.toast_host();
         files::dialogs(self, ui);
+        allow::dialog(self, ui, false);
         remote::window(self, ui);
         files::window(self, ui);
         term::windows(self, ui);

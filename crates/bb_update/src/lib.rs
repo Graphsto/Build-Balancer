@@ -243,7 +243,7 @@ fn untar(t: &[u8]) -> Vec<(String, Vec<u8>)> {
 fn unpack(name: &str, data: &[u8]) -> Result<Vec<(String, Vec<u8>)>, String> {
     let bad = || format!("{} cannot be unpacked", name);
     if name.ends_with(".zip") {
-        let limits = archive::Limits { entries: 64, part_bytes: 96 << 20, total_bytes: 384 << 20, archive_bytes: 192 << 20 };
+        let limits = archive::Limits { entries: 64, part_bytes: 96 << 20, total_bytes: 384 << 20, archive_bytes: 192 << 20, ..archive::Limits::default() };
         let entries = archive::read(data, limits).map_err(|_| bad())?;
         return Ok(entries.into_iter().map(|e| (String::from(base_name(&e.name)), e.data)).collect());
     }

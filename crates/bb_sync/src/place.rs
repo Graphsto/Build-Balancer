@@ -11,9 +11,9 @@
 //   .disk() -> Disk                      what is free where the folder is
 //
 // On Linux and macOS plat::fs::Dir does all of it but the last step: its rename() writes over
-// whatever has the name by then.  On Windows (JFLib 0.2.1) it does not hold the folder: it
-// opens it for its attributes only, and Windows does not count such a handle when somebody
-// wants to move the folder; its calls then go by path, into whatever is there now.  So here
+// whatever has the name by then.  On Windows (JFLib 0.2.3) it goes by the folder's handle, too,
+// but opens it for its attributes only, and Windows does not count such a handle when somebody
+// wants to move the folder.  So here
 //
 //   - a folder is held by a handle that counts.  Nobody moves or removes it meanwhile; one
 //     that somebody holds to do just that is not opened at all
@@ -22,7 +22,7 @@
 //     handle fails then
 //   - a file is read, written, renamed and dropped by its own handle
 //
-// What stays by path on Windows is looking: lstat() and read_dir().
+// Looking on Windows -- lstat() and read_dir() -- is plat's, by its own handle of the folder.
 //
 // The one file of this crate with `unsafe`: Windows calls through raw-dylib imports, Linux
 // through the system calls of rt::os, macOS through libSystem.
@@ -944,7 +944,7 @@ mod sys {
             name: [u8; 1024],
         }
 
-        /// plat's own takes an error in the middle for the end (JFLib 0.2.1)
+        /// (plat's own took an error in the middle for the end before JFLib 0.2.3)
         pub fn read_dir(at: &Held) -> Option<Vec<DirEntry>> {
             // SAFETY: an owned descriptor; a name that ends with NUL.
             let fd = unsafe { openat(at.hold.0.0, c".".as_ptr().cast(), O_DIRECTORY | O_CLOEXEC) };

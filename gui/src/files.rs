@@ -22,6 +22,7 @@ use bb_main::fleet::WorkerView;
 use plat::task::{spawn_blocking, Task};
 use ui::*;
 
+use crate::allow::What;
 use crate::id;
 use crate::state::{done, Gui, Outcome};
 use crate::tr::{t, tf};
@@ -464,6 +465,9 @@ pub fn window(g: &mut Gui, ui: &mut Ui) {
     let mut fetch: Vec<String> = Vec::new();
     let mut send: Vec<String> = Vec::new();
     let mut new_folder: Option<String> = None;
+    let mut ask = false;
+    // (what its status says; the folder in the window is from when it was opened)
+    let all = g.fleet.iter().any(|v| v.paired.id == worker.id && v.status.as_ref().is_some_and(|s| s.files == "all"));
     if ui.window_begin(id::FILES, &title, Some(&open), WF_APP | WF_RESIZABLE, Some(&rect)) {
         ui.titlebar_begin(&title, IC_FOLDER);
         ui.titlebar_end();
@@ -506,6 +510,19 @@ pub fn window(g: &mut Gui, ui: &mut Ui) {
             w.pick.set(1);
         }
         ui.box_end();
+        // only one folder there: how to get at the rest
+        if !w.root.is_empty() && w.root != "all" {
+            ui.box_begin(0, BOX_H | BOX_XCENTER, 8);
+            ui.text(TS_CAPTION | TX_SECONDARY, if all { t("Das Gerät gibt jetzt alles frei.") } else { t("Das Gerät gibt nur diesen Ordner frei.") });
+            if ui.link(id::FILES + 12, if all { t("Alle Laufwerke öffnen") } else { t("Alle Laufwerke …") }, TS_CAPTION) & EV_ACT != 0 {
+                if all {
+                    go = Some(String::new());
+                } else {
+                    ask = true;
+                }
+            }
+            ui.box_end();
+        }
         if !w.error.is_empty() && ui.infobar(id::FILES + 6, IB_ERROR, t("Das ging nicht"), &w.error.clone()) & EV_ACT != 0 {
             w.error.clear();
         }
@@ -595,6 +612,10 @@ pub fn window(g: &mut Gui, ui: &mut Ui) {
         g.transfer_rows(ui, id::FILES_MOVE, Some(&worker.id));
         g.failed_rows(ui, id::FILES_FAILED, Some(&worker.id));
         ui.box_end();
+        if ask {
+            g.ask_owner(&worker, What::Drives, true);
+        }
+        crate::allow::dialog(g, ui, true);
         // a new folder's name
         if ui.dialog_begin(id::FILES + 10, t("Neuer Ordner"), &ask_new) {
             ui.next_size(360, 0);

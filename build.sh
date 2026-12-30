@@ -19,26 +19,7 @@ case "$want" in all | linux | win | mac) ;; *)
     ;;
 esac
 
-# JFLib 0.2.1's build helper splits one linker argument of the Linux build at blanks, so a
-# target folder below a path with a blank in it does not link (fixed in JFLib after 0.2.1).
-# Until then such a checkout builds into a folder without blanks.  A CARGO_TARGET_DIR the
-# caller set is used as it is.
 target_dir=${CARGO_TARGET_DIR:-$root/target}
-case "$target_dir" in
-*" "*)
-    # a folder of this user's own (a fixed name in /tmp could be someone else's), kept between
-    # builds so they stay incremental
-    target_dir="${XDG_CACHE_HOME:-$HOME/.cache}/buildbalancer-target"
-    case "$target_dir" in *" "*) target_dir=$(mktemp -d) ;; esac
-    case "$target_dir" in *" "*)
-        echo "no folder without a blank to build in: set CARGO_TARGET_DIR to one"
-        exit 1
-        ;;
-    esac
-    mkdir -p "$target_dir" && chmod 700 "$target_dir"
-    echo "note: building in $target_dir (the project path contains a blank)"
-    ;;
-esac
 
 build() { # triple, folder in dist, file extension
     echo "== $1"
