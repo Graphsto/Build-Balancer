@@ -24,7 +24,7 @@ $callerTargetDir = $env:CARGO_TARGET_DIR
 $targetDir = if ($callerTargetDir) { $callerTargetDir } else { Join-Path $root 'target' }
 if ($targetDir -match ' ') {
     $targetDir = Join-Path $env:TEMP 'buildbalancer-target'
-    if ($targetDir -match ' ') { throw "The project path and TEMP both contain blanks; set CARGO_TARGET_DIR to a folder without blanks (see README, Building)." }
+    if ($targetDir -match ' ') { throw "The project path and TEMP both contain blanks; set CARGO_TARGET_DIR to a folder without blanks (see docs/DEVELOPMENT.md, Building)." }
     Write-Host "note: building in $targetDir (the project path contains a blank)"
 }
 $env:CARGO_TARGET_DIR = $targetDir

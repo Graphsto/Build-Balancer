@@ -54,11 +54,18 @@ click #1012
 click #22
 shot docs/img/jobs.png
 click #23
-shot docs/img/project.png
-# ... and how a run on all systems went
+# how a run on all systems went
 size 1040 860
 click "On every system"
 shot docs/img/project-each.png
+# ... and the whole page, with a command to run
+click "Automatic"
+size 1040 872
+click #6021
+type "cargo build --release"
+click #6022
+type "target/release/kritzel"
+shot docs/img/project.png
 size 1040 760
 click #24
 shot docs/img/connect.png
